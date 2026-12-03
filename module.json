@@ -1,0 +1,77 @@
+{
+   "id": "swade-better-mounts",
+   "title": "SWADE Better Mounts",
+   "description": "Automation and enhancements for mounts in SWADE",
+   "version": "#{VERSION}#",
+   "compatibility": {
+      "minimum": "14",
+      "verified": "14",
+      "maximum": "14"
+   },
+   "relationships": {
+      "systems": [
+         {
+            "id": "swade",
+            "type": "system",
+            "compatibility": {
+               "minimum": "6.0.4",
+               "verified": "6.0.4"
+            }
+         }
+      ],
+      "requires": [
+         {
+            "id": "swade-better-effects",
+            "type": "module"
+         }
+      ],
+      "recommends": [
+         {
+            "id": "swade-better-setting",
+            "type": "module"
+         },
+         {
+            "id": "swade-better-subsystems",
+            "type": "module",
+            "reason": "Integrate with the Chase board."
+         },
+         {
+            "id": "swade-grid-inventory",
+            "type": "module",
+            "reason": "Use the native inventory grid and container slots."
+         }
+      ]
+   },
+   "esmodules": ["scripts/main.mjs"],
+   "packs": [
+      {
+         "name": "mounts",
+         "label": "Mounts and Mounted Combat",
+         "path": "packs/mounts",
+         "type": "Item",
+         "system": "swade",
+         "ownership": {
+            "PLAYER": "OBSERVER",
+            "TRUSTED": "OBSERVER",
+            "ASSISTANT": "OWNER"
+         }
+      }
+   ],
+   "packFolders": [
+      {
+         "name": "SWADE Better",
+         "sorting": "a",
+         "folders": [
+            {
+               "name": "Better Mounts",
+               "sorting": "a",
+               "packs": ["mounts"]
+            }
+         ]
+      }
+   ],
+   "styles": ["styles/sheets.css"],
+   "url": "#{URL}#",
+   "manifest": "#{MANIFEST}#",
+   "download": "#{DOWNLOAD}#"
+}

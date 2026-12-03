@@ -1,0 +1,5 @@
+2026/12/03-16:32:03.582 87dc Recovering log #67
+2026/12/03-16:32:03.582 87dc Level-0 table #69: started
+2026/12/03-16:32:03.584 87dc Level-0 table #69: 2832 bytes OK
+2026/12/03-16:32:03.587 87dc Delete type=0 #67
+2026/12/03-16:32:03.587 87dc Delete type=3 #66

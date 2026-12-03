@@ -1,0 +1,24 @@
+.bmv-icon {
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+}
+.bmv-grid-enabled
+  > :not(summary, header, .bmv-grid-settings, .sgi-container-inventory) {
+  display: none !important;
+}
+.bmv-grid-enabled .sgi-layout [hidden] {
+  display: none !important;
+}
+.bmv-grid-settings {
+  margin-bottom: 0.4rem;
+}
+.sgi-toolbar-tools > .bmv-grid-settings {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.bmv-dialog { max-width: calc(100vw - 1.5rem); }
+.bmv-dialog .dialog-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bmv-dialog .dialog-buttons button { flex: 1 1 7rem; min-height: 2.2rem; height: auto; white-space: normal; }
+.bmv-dialog .form-group[hidden] { display: none; }
+.bmt-board-actions { display: inline-flex; gap: .2rem; }
