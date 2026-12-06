@@ -1,18 +1,16 @@
 import { ID, ask, flag, nativeButton } from "./common.mjs";
 const GRID = "swade-grid-inventory";
-let view, model;
+let storage;
 export const cargoEnabled = (actor) => !!flag(actor, "grid");
 const owningSheets = new WeakSet();
 export const clearCargo = (app) => {
-  if (owningSheets.delete(app)) view?.closeInventory(app);
+  if (owningSheets.delete(app)) storage?.closeInventory(app);
 };
 export async function connectGrid() {
-  if (!game.modules.get(GRID)?.active) return;
-  [view, model] = await Promise.all([
-    import("../../swade-grid-inventory/scripts/view.mjs"),
-    import("../../swade-grid-inventory/scripts/model.mjs"),
-  ]);
-  model.registerStorageType("npc", cargoEnabled);
+  const grid = game.modules.get(GRID);
+  storage = grid?.active ? grid.api?.containerStorage : undefined;
+  if (!storage) return;
+  storage.registerStorageType("npc", cargoEnabled);
   if (game.users.activeGM === game.user && !game.settings.get(ID, "gridUpgradeComplete")) {
     function* candidates() {
       yield* game.actors;
@@ -36,7 +34,7 @@ export async function connectGrid() {
       }
       const legacy = actor.items.find((item) => flag(item, "cargoRoot"));
       if (legacy && !legacy.flags?.[GRID]?.placement &&
-        !model.buildState(actor.items.contents, slots).occupants.has(slots[0].id))
+        !storage.buildState(actor.items.contents, slots).occupants.has(slots[0].id))
         await legacy.update({
           [`flags.${GRID}.placement`]: { kind: "slot", slot: slots[0].id },
           "system.equipStatus": 3,
@@ -57,6 +55,7 @@ function containerSlot(index) {
   };
 }
 export async function configureCargo(actor) {
+  if (!storage || !actor.isOwner) return;
   const slots = flag(actor, "containerSlots") ?? [];
   const count = slots.filter((slot) => slot.id.startsWith("bmv-container-")).length || 1;
   const result = await ask(
@@ -71,7 +70,7 @@ export async function configureCargo(actor) {
   );
   if (!result || !Number.isInteger(result.count) || result.count < 1 || result.count > 50) return;
   const containers = Array.from({ length: result.count }, (_, index) => containerSlot(index));
-  const state = model.buildState(actor.items.contents, slots);
+  const state = storage.buildState(actor.items.contents, slots);
   for (const slot of slots) {
     if (
       slot.id.startsWith("bmv-container-") &&
@@ -88,7 +87,7 @@ export async function configureCargo(actor) {
   if (
     legacy &&
     !state.occupants.has(containers[0].id) &&
-    !model.inventoryParent(state, legacy.id) &&
+    !storage.inventoryParent(state, legacy.id) &&
     !legacy.flags?.[GRID]?.placement
   ) {
     await legacy.update({
@@ -98,7 +97,7 @@ export async function configureCargo(actor) {
   }
 }
 export function drawCargo(app, root, actor) {
-  if (!view || actor.type !== "npc") return;
+  if (!storage || actor.type !== "npc") return;
   let target = root.querySelector('section[data-tab="inventory"]');
   if (!target) {
     const heading = [...root.querySelectorAll("summary, header, h2, h3")].find(
@@ -114,7 +113,7 @@ export function drawCargo(app, root, actor) {
   const enabled = cargoEnabled(actor);
   target.classList.toggle("bmv-grid-enabled", enabled);
   if (enabled) {
-    view.renderContainerInventory(app, target);
+    storage.renderContainerInventory(app, target);
     owningSheets.add(app);
   } else {
     // The normal character inventory owns its observer and drag handlers.

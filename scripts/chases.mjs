@@ -1,20 +1,15 @@
 import { ask, escape, flag, isCreature, warn } from "./common.mjs";
 
 const SUBSYSTEMS = "swade-better-subsystems";
-let chase, actors;
+let chase;
 
-export async function connectChases() {
-  if (!game.modules.get(SUBSYSTEMS)?.active) return;
-  try {
-    const base = `../../${SUBSYSTEMS}/scripts/`;
-    [chase, actors] = await Promise.all([import(base + "foundry.mjs"), import(base + "actors.mjs")]);
-  } catch (error) {
-    console.warn("Better Mounts could not load the optional Chase integration.", error);
-  }
+export function connectChases() {
+  const subsystems = game.modules.get(SUBSYSTEMS);
+  chase = subsystems?.active ? subsystems.api?.chase : undefined;
 }
 
-export const chaseEnabled = () => Boolean(chase?.dispatch && actors?.sceneToken);
-export const isChaseToken = (token) => chaseEnabled() && !!actors.tokenInfo(token);
+export const chaseEnabled = () => Boolean(chase?.dispatch && chase?.sceneToken);
+export const isChaseToken = (token) => chaseEnabled() && !!chase.tokenInfo(token);
 
 const cache = new WeakMap();
 function chaseState(scene) {
@@ -29,14 +24,14 @@ function chaseState(scene) {
 
 export function chaseRiderCandidates(scene) {
   if (!chaseState(scene)) return [];
-  return scene.tokens.filter((token) => !!actors.tokenInfo(token));
+  return scene.tokens.filter((token) => !!chase.tokenInfo(token));
 }
 
 export function chaseGroup(token) {
   if (!token || !isChaseToken(token)) return null;
   const state = chaseState(token.parent);
   const group = state?.groups.find(
-    (g) => g.id === actors.tokenInfo(token).group && g.status === "chasing"
+    (g) => g.id === chase.tokenInfo(token).group && g.status === "chasing"
   );
   return group && state.phase !== "ended" ? { group, state, scene: token.parent } : null;
 }
@@ -51,14 +46,14 @@ export function chaseMount(rider) {
     )
   )
     return null;
-  const mount = actors.sceneToken(scene, group);
-  const operator = actors.operatorFor(group, scene);
+  const mount = chase.sceneToken(scene, group);
+  const operator = chase.operatorFor(group, scene);
   if (
     !mount ||
     !isCreature(mount.actor) ||
     mount === rider ||
     !operator ||
-    actors.tokenInfo(rider)?.role !== operator.uuid
+    chase.tokenInfo(rider)?.role !== operator.uuid
   )
     return null;
   if (flag(rider, "dismountedGroup") === group.id) return null;
@@ -88,7 +83,7 @@ export async function addToChase(primary, token, rider) {
   const source = token && !token.actorLink ? token : primary;
   if (
     state.groups.some(
-      (g) => g.actor === source.uuid || actors.participantActor(g, scene)?.uuid === primary.uuid
+      (g) => g.actor === source.uuid || chase.participantActor(g, scene)?.uuid === primary.uuid
     )
   ) {
     return warn("This participant is already on the Chase board.");
@@ -111,7 +106,7 @@ export function boardParticipant(app, root) {
   if (!group) return null;
   return {
     tools,
-    primary: actors.sceneToken(app.scene, group),
-    rider: actors.sceneToken(app.scene, group, group.operator),
+    primary: chase.sceneToken(app.scene, group),
+    rider: chase.sceneToken(app.scene, group, group.operator),
   };
 }
